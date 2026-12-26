@@ -10,6 +10,7 @@ export type SiteId =
   | 'bitget'
   | 'lbank'
   | 'indodax'
+  | 'mobee'
   | 'generic';
 
 const FORCED: ReadonlyArray<SiteId> = [
@@ -22,6 +23,7 @@ const FORCED: ReadonlyArray<SiteId> = [
   'bitget',
   'lbank',
   'indodax',
+  'mobee',
 ];
 
 export function detectSite(host: string = location.hostname): SiteId {
@@ -43,6 +45,7 @@ export function detectSite(host: string = location.hostname): SiteId {
   if (/(^|\.)bitget\.com$/.test(host)) return 'bitget';
   if (/(^|\.)(lbank\.(com|info)|lbkpro\.net|lbk\.pub)$/.test(host)) return 'lbank';
   if (/(^|\.)indodax\.com$/.test(host)) return 'indodax';
+  if (/(^|\.)mobee\.com$/.test(host)) return 'mobee';
   return 'generic';
 }
 
@@ -86,7 +89,8 @@ export function currentPair(path: string = location.pathname): Pair | null {
     return { base: bybit[1].toUpperCase(), quote: bybit[2].toUpperCase() };
   }
 
-  const match = path.match(/\/(?:trade|exchange|spot|market)\/([A-Za-z0-9]{1,16})[_-]([A-Za-z0-9]{1,12})/);
+  // Mobee: /app/spot-trade/ADA-IDR
+  const match = path.match(/\/(?:trade|spot-trade|exchange|spot|market)\/([A-Za-z0-9]{1,16})[_-]([A-Za-z0-9]{1,12})/);
   if (match?.[1] && match[2]) {
     return { base: match[1].toUpperCase(), quote: match[2].toUpperCase() };
   }
@@ -120,6 +124,8 @@ export function depositUrl(site: SiteId, coin: string): string {
   if (site === 'okx') return `${base}/balance/recharge`;
   if (site === 'bitget') return `${base}/asset/deposit`;
   if (site === 'lbank') return `${base}/wallet/account/main/deposit/crypto/${encodeURIComponent(coin.toLowerCase())}`;
+  // Mobee opens a dialog on the wallet page; the coin is chosen inside it.
+  if (site === 'mobee') return `${base}/app/wallet?open=deposit`;
   return '';
 }
 
@@ -133,5 +139,6 @@ export function withdrawUrl(site: SiteId, coin: string): string {
   if (site === 'okx') return `${base}/balance/withdraw`;
   if (site === 'bitget') return `${base}/asset/withdraw`;
   if (site === 'lbank') return `${base}/wallet/account/main/withdrawal/crypto/${encodeURIComponent(coin.toLowerCase())}`;
+  if (site === 'mobee') return `${base}/app/wallet?open=withdraw`;
   return '';
 }

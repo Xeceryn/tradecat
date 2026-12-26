@@ -7,6 +7,7 @@ import {
   kucoinInfoFrom,
   lbankInfoFrom,
   mexcInfoFrom,
+  mobeeInfoFrom,
   okxInfoFrom,
 } from '../src/lib/coininfo';
 
@@ -532,5 +533,71 @@ describe('lbankInfoFrom', () => {
     expect(info.chains.map((chain) => chain.name)).toEqual(['BTC', 'TRC20']);
     expect(info.chains.find((chain) => chain.name === 'ERC20')).toBeUndefined();
     expect(info.chains[0]).toMatchObject({ fee: 0.00005, minWithdraw: 0.00005 });
+  });
+});
+
+describe('mobeeInfoFrom', () => {
+  const row = (shortName: string, networkName: string | null, fee: number, extra: object = {}) => ({
+    shortName,
+    fullName: shortName,
+    networkName,
+    withdrawalServiceCharge: fee,
+    withdrawalServiceChargeType: 'Fixed',
+    withdrawalServiceChargeFixed: fee,
+    withdrawalServiceChargePercentage: 0,
+    depositEnabled: true,
+    withdrawalEnabled: true,
+    tradeEnabled: false,
+    currencyEnabled: true,
+    ...extra,
+  });
+  const settings = {
+    data: [
+      row('ADA', 'ADA (Cardano)', 4.4, { tradeEnabled: true }),
+      row('AAPLX', 'Deposits & withdrawals use AAPLX contract on SOL', 0.006, { tradeEnabled: true, depositEnabled: false, withdrawalEnabled: false }),
+      row('USDT', 'BNB Binance Smart Chain', 2, { tradeEnabled: true }),
+      row('USDT1', 'Tron', 3.5),
+      row('USDT15', 'Optimism (USDT0 Token)', 0.5, { withdrawalEnabled: false }),
+      row('USDTX', 'Decoy', 9),
+      // A real coin whose ticker ends in a digit is not a network of ADA.
+      row('ADA2', 'Other coin', 1, { tradeEnabled: true }),
+    ],
+  };
+  const limits = {
+    data: [
+      { currency: 'USDT1     ', kycLevel: 5, minWithdrawalLimit: 1, maxWithdrawalLimit: 500 },
+      { currency: 'USDT1     ', kycLevel: 1, minWithdrawalLimit: 1, maxWithdrawalLimit: 10000 },
+    ],
+  };
+  const summary = { data: { IDR_ADA: { Last: 2389.1 }, IDR_USDT: { Last: 18500 }, USDT_MNT: { Last: 0.2 } } };
+
+  test('collects the numbered pseudo currencies as networks', () => {
+    const info = mobeeInfoFrom(settings, limits, summary, 'USDT');
+    expect(info.chains.map((chain) => [chain.name, chain.deposit, chain.withdraw, chain.fee, chain.minWithdraw])).toEqual([
+      ['BNB Binance Smart Chain', true, true, 2, null],
+      ['Tron', true, true, 3.5, 1],
+      ['Optimism (USDT0 Token)', true, false, 0.5, null],
+    ]);
+    expect(info.priceIdr).toBe(18500);
+  });
+
+  test('keeps a tradable coin with a trailing digit separate', () => {
+    expect(mobeeInfoFrom(settings, limits, summary, 'ADA').chains.map((chain) => chain.name)).toEqual(['ADA (Cardano)']);
+    expect(mobeeInfoFrom(settings, limits, summary, 'ADA2').chains.map((chain) => chain.name)).toEqual(['Other coin']);
+  });
+
+  test('shortens the stock-token sentence and reports closed networks', () => {
+    const info = mobeeInfoFrom(settings, limits, summary, 'AAPLX');
+    expect(info.chains[0]?.name).toBe('SOL');
+    expect(info.deposit).toBe(false);
+    expect(info.withdraw).toBe(false);
+  });
+
+  test('prices from the IDR book, then USDT × USDT/IDR, and survives missing extras', () => {
+    expect(mobeeInfoFrom(settings, limits, summary, 'ADA').priceIdr).toBe(2389.1);
+    expect(mobeeInfoFrom(settings, limits, summary, 'MNT').priceIdr).toBe(3700);
+    const bare = mobeeInfoFrom(settings, null, null, 'ADA');
+    expect(bare.priceIdr).toBeNull();
+    expect(bare.chains[0]?.fee).toBe(4.4);
   });
 });

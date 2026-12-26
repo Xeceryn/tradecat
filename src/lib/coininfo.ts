@@ -7,6 +7,7 @@ import { getGateCoinInfo } from './coininfo/gate';
 import { getKucoinCoinInfo } from './coininfo/kucoin';
 import { getLbankCoinInfo } from './coininfo/lbank';
 import { getMexcCoinInfo } from './coininfo/mexc';
+import { getMobeeCoinInfo } from './coininfo/mobee';
 import { getOkxCoinInfo } from './coininfo/okx';
 import type { SiteId } from './site';
 
@@ -19,6 +20,7 @@ export { bybitInfoFrom, getBybitCoinInfo } from './coininfo/bybit';
 export { okxInfoFrom, getOkxCoinInfo } from './coininfo/okx';
 export { bitgetInfoFrom, getBitgetCoinInfo } from './coininfo/bitget';
 export { lbankInfoFrom, getLbankCoinInfo } from './coininfo/lbank';
+export { mobeeInfoFrom, getMobeeCoinInfo } from './coininfo/mobee';
 
 export async function getCoinInfo(site: SiteId, coin: string, force = false): Promise<CoinInfo> {
   if (site === 'gate') return getGateCoinInfo(coin, force);
@@ -29,5 +31,6 @@ export async function getCoinInfo(site: SiteId, coin: string, force = false): Pr
   if (site === 'okx') return getOkxCoinInfo(coin, force);
   if (site === 'bitget') return getBitgetCoinInfo(coin, force);
   if (site === 'lbank') return getLbankCoinInfo(coin, force);
+  if (site === 'mobee') return getMobeeCoinInfo(coin, force);
   return unavailable(coin, 'Unsupported site');
 }

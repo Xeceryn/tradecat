@@ -3,6 +3,17 @@
 Versions are the `@version` in the userscript metadata blocks. ScriptCat only
 offers an update when this number changes, so every released change bumps it.
 
+## 0.6.0
+
+- **Mobee support.** Mobee quotes in rupiah, so it gets only the
+  deposit/withdraw panel (`tradecat-idr-mobee.user.js`, and the full script).
+  Mobee lists each extra network as a numbered coin (`USDT1` is Tron, `USDT3` is
+  Ethereum, …); the panel groups them under the coin, with status, minimum and
+  withdrawal fee per network. Fees are valued at Mobee's own IDR price.
+- The script matches all of `mobee.com/app`, because the market list opens a pair
+  without a page load. The panel only appears on `/app/spot-trade/<COIN>-IDR` and
+  the other spot pairs.
+
 ## 0.5.1
 
 - **LBank `/spot/` URLs.** LBank serves some spot pairs at

@@ -23,6 +23,8 @@ export interface CoinInfo {
   chains: ChainInfo[];
   /** Price of one coin in USDT, used to value the withdrawal fee. */
   priceUsdt: number | null;
+  /** Price of one coin in rupiah, when the exchange has an IDR market. Wins over `priceUsdt`. */
+  priceIdr?: number | null;
   source: string;
   updatedAt: number;
   /** True when the exchange answered "log in" for the fee/status endpoint. */

@@ -32,6 +32,8 @@ export interface SiteDefinition {
 const DOM: SiteFeatures = { dom: true, canvas: false, simple: false };
 const CANVAS: SiteFeatures = { dom: false, canvas: true, simple: false };
 const SIMPLE: SiteFeatures = { dom: false, canvas: false, simple: true };
+/** Deposit/withdraw panel only: the prices are already in rupiah. */
+const PANEL: SiteFeatures = { dom: false, canvas: false, simple: false };
 
 export const EXCHANGE_SITES: readonly SiteDefinition[] = [
   {
@@ -151,6 +153,19 @@ export const EXCHANGE_SITES: readonly SiteDefinition[] = [
     features: SIMPLE,
     description:
       'Compact Indodax readout with the withdrawal fee in rupiah and the 1% break-even margin. Prices are already IDR, so no conversion is added. Install the TradeCat rate updater first.',
+  },
+  {
+    id: 'mobee',
+    label: 'Mobee',
+    output: 'tradecat-idr-mobee.user.js',
+    // www.mobee.com redirects here; /en/ is the English UI. The market list opens
+    // a pair without a page load, so the script must already be there. The panel
+    // stays hidden, and requests nothing, until the URL is a /spot-trade/ pair.
+    matches: ['https://mobee.com/app*', 'https://mobee.com/*/app*'],
+    connects: ['api.mobee.com'],
+    features: PANEL,
+    description:
+      'Deposit/withdraw status for every network of the current Mobee coin, with withdrawal fees in rupiah. Prices are already IDR, so no conversion is added. Install the TradeCat rate updater first.',
   },
 ];
 

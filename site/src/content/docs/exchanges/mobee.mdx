@@ -1,0 +1,42 @@
+---
+title: Mobee
+description: Deposit and withdraw status for every network of a Mobee coin, with fees in rupiah.
+---
+
+import Shot from '../../../components/Shot.astro';
+
+[**Install the Mobee script**](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-mobee.user.js)
+
+<Shot src="/screenshots/mobee.png" alt="Mobee ETH/IDR spot page with the TradeCat deposit/withdraw panel" caption="Mobee: the panel lists every network of the coin with its status and withdrawal fee." />
+
+## Why it is different
+
+Mobee quotes in rupiah, so there is nothing to convert. TradeCat leaves the
+orderbook alone and only adds the **deposit / withdraw panel**.
+
+## Fees and status
+
+Everything comes from public endpoints, so no login is needed:
+
+```
+GET api.mobee.com/api/CurrencySettings
+GET api.mobee.com/api/Get_Withdrawal_Limits?type=Exclusive
+GET api.mobee.com/market/get-market-summary
+```
+
+Mobee has no network list per coin. It lists each extra network as a numbered
+coin instead: `USDT` is BNB Smart Chain, `USDT1` is Tron, `USDT3` is Ethereum.
+TradeCat groups them under the coin, the way Mobee's own fee page does.
+
+Fees are valued at Mobee's own IDR price. Coins with only a USDT market use
+Mobee's USDT/IDR price as well.
+
+## Notes
+
+- The minimum withdrawal is in the row tooltip. The maximum depends on your KYC
+  level, so it is not shown.
+- The Deposit and Withdraw buttons open the dialog on Mobee's wallet page; pick
+  the coin there.
+- The script loads on every `mobee.com/app` page, because the market list opens
+  pairs without a page load. The panel only appears on a spot pair.
+- Do not install the Mobee script and the full script together.

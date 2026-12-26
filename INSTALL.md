@@ -51,6 +51,7 @@ Without it, TradeCat falls back to `idr.fallbackRate` (`18000`) and shows
 | Bitget | [tradecat-idr-bitget.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-bitget.user.js) | DOM overlay |
 | LBank | [tradecat-idr-lbank.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-lbank.user.js) | canvas twin |
 | Indodax | [tradecat-idr-indodax.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-indodax.user.js) | simple HUD |
+| Mobee | [tradecat-idr-mobee.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-mobee.user.js) | panel only |
 
 Each per-exchange script is a real code split: it contains only that exchange's
 adapter, canvas hook and coin provider. The full script is the only bundle that
@@ -69,7 +70,8 @@ contains every exchange.
 4. Run **TradeCat: debug orderbook** from the ScriptCat menu if nothing appears.
 
 Canvas sites (Bybit, OKX, LBank) show a converted IDR orderbook twin beside the
-native book. Indodax shows the compact fee + 1% margin HUD.
+native book. Indodax shows the compact fee + 1% margin HUD, and Mobee only the
+deposit/withdraw panel.
 
 ## Updates
 
@@ -100,7 +102,7 @@ bun run build
 bun run check:dist
 ```
 
-`dist/` then contains the full script, nine per-exchange scripts and the rate
+`dist/` then contains the full script, ten per-exchange scripts and the rate
 updater. Import the ones you need with ScriptCat's **Import from file**.
 
 ## Uninstall

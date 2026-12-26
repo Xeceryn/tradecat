@@ -16,7 +16,8 @@ code split for that exchange only).
 [OKX](https://www.okx.com/trade-spot/btc-usdt) ·
 [Bitget](https://www.bitget.com/spot/BTCUSDT) ·
 [LBank](https://www.lbank.com/trade/btc_usdt) ·
-[Indodax](https://indodax.com/market/BTCIDR)
+[Indodax](https://indodax.com/market/BTCIDR) ·
+[Mobee](https://mobee.com/app/spot-trade/ADA-IDR)
 
 **Install:** [INSTALL.md](INSTALL.md) · [docs site](https://sulthonuladib.github.io/tradecat/) · about a minute.
 
@@ -54,11 +55,13 @@ code split for that exchange only).
   arrives, the public `/v2/depth.do` endpoint is polled instead.
 - **Indodax**, already priced in rupiah, gets a compact card with the last
   price, **1% margin**, network and withdrawal fee — each on its own row.
+- **Mobee**, also priced in rupiah, gets only the deposit / withdraw panel with
+  every network of the coin.
 - **One rate, one updater + one orderbook script.** The updater refreshes
   USDT/IDR every 15 minutes; the orderbook reads it from shared storage, no
   reload needed.
 
-Tested against live layouts of all nine exchanges. Nothing depends on hashed
+Tested against live layouts of all ten exchanges. Nothing depends on hashed
 class names: the engine finds the rows and re-checks `price × amount ≈ total`
 (or maps columns positionally where an exchange wants that), so a redesign is a
 rescan, not a rewrite. See [How the orderbook detection works](#how-the-orderbook-detection-works).
@@ -81,7 +84,7 @@ Full walkthrough: **[INSTALL.md](INSTALL.md)** · docs: **<https://sulthonuladib
 
    | Script | Install link | Purpose |
    | --- | --- | --- |
-   | `TradeCat · IDR Orderbook` (full) | [tradecat-idr.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr.user.js) | all nine exchanges |
+   | `TradeCat · IDR Orderbook` (full) | [tradecat-idr.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr.user.js) | all ten exchanges |
    | Gate | [tradecat-idr-gate.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-gate.user.js) | Gate only |
    | MEXC | [tradecat-idr-mexc.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-mexc.user.js) | MEXC only |
    | Binance | [tradecat-idr-binance.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-binance.user.js) | Binance only |
@@ -91,10 +94,11 @@ Full walkthrough: **[INSTALL.md](INSTALL.md)** · docs: **<https://sulthonuladib
    | Bitget | [tradecat-idr-bitget.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-bitget.user.js) | Bitget only |
    | LBank | [tradecat-idr-lbank.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-lbank.user.js) | LBank only |
    | Indodax | [tradecat-idr-indodax.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-indodax.user.js) | Indodax only |
+   | Mobee | [tradecat-idr-mobee.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-mobee.user.js) | Mobee only |
 
    Every per-exchange file contains only that exchange's adapter/canvas hook,
    coin provider and the shared engine. The full script is the only bundle that
-   contains all nine.
+   contains all ten.
 
    > **Never install the full script and a per-exchange script together.** You
    > get duplicate panels and duplicate orderbook decorations.
@@ -157,6 +161,8 @@ renders); the other exchanges expose more or less of the same data:
 | Bitget | `GET api/v2/spot/public/coins?coin=COIN` (public) | `data[].chains[]` (`chain`, `rechargeable`, `withdrawable`, `withdrawFee`, `minWithdrawAmount`) |
 | LBank | `GET api.lbkex.com/v2/withdrawConfigs.do?assetCode=COIN` (public) | `data[]` (`chain`, `fee`, `min`, `canWithDraw`) |
 | LBank | `GET /lbk-api/coin-wallet-center/wallet/deposit/chains?assetCode=COIN` (public) | `data.chainList[]` (`chainName`, `depositEnabled`, `minQty`, `depositCloseReason`) |
+| Mobee | `GET api.mobee.com/api/CurrencySettings` (public) | `data[]` (`shortName`, `networkName`, `depositEnabled`, `withdrawalEnabled`, `withdrawalServiceChargeFixed`); extra networks are numbered coins (`USDT1`, `USDT2`, …) |
+| Mobee | `GET api.mobee.com/api/Get_Withdrawal_Limits?type=Exclusive` (public) | `data[]` (`currency`, `minWithdrawalLimit`) |
 
 Binance returns every coin in one payload, so the script keeps one copy for ten
 minutes instead of re-downloading it per coin. Bybit's endpoint is session
@@ -164,7 +170,9 @@ backed and OKX's asset endpoint requires an API key/session, so a logged-out tab
 shows `Log in to load network fees` while the orderbook panel keeps working.
 Prices for the fee conversion come from the public tickers
 (`api.binance.com`, `api.kucoin.com`, `api.bybit.com`, `www.okx.com`,
-`api.bitget.com`, `api.lbkex.com`).
+`api.bitget.com`, `api.lbkex.com`). Mobee has its own IDR books
+(`api.mobee.com/market/get-market-summary`), so its fees use that rupiah price
+and not the USDT/IDR rate.
 
 gate's fee table used to sit behind the session gateway
 `POST /json_svr/query?u=116` (`type=getWithdrawChainsInfo`). That handler is
@@ -323,7 +331,7 @@ ScriptCat updates work like this (see the [metadata docs](https://docs.scriptcat
   depending on the dashboard setting).
 
 `dist/` is **not committed**. `.github/workflows/release.yml` builds, tests and
-attaches all 11 scripts to a GitHub Release on a `v*` tag.
+attaches all 12 scripts to a GitHub Release on a `v*` tag.
 
 ```bash
 bun run bump 0.5.0     # package.json only; rebuilds dist/
@@ -351,7 +359,7 @@ Notes:
 
 ```bash
 bun install        # TypeScript + Bun types (dev only)
-bun run build      # all 11 scripts → dist/ (metadata is generated)
+bun run build      # all 12 scripts → dist/ (metadata is generated)
 bun run watch      # rebuild on change
 bun run check:dist # metadata, filenames, per-exchange split and size
 bun test           # unit tests (parsing / formatting)
@@ -365,6 +373,7 @@ bun run live https://www.okx.com/trade-spot/btc-usdt
 bun run live https://www.bitget.com/spot/BTCUSDT
 bun run live https://www.lbank.com/trade/btc_usdt --start   # worker hook needs document-start
 bun run live https://indodax.com/market/BTCIDR
+bun run live https://mobee.com/app/spot-trade/ADA-IDR   # panel only: exits 1 because there are no rows to convert
 ```
 
 `bun run live` launches headless Chromium (same CDP protocol Puppeteer uses, no
@@ -407,7 +416,7 @@ src/
   lib/lbank.ts            Worker-hooked converted orderbook (LBank canvas)
   lib/simple.ts           Indodax fee + 1% margin panel
   lib/site.ts             site detection, pair parsing, deposit/withdraw URLs
-build.ts                  manifest-driven build: 11 userscripts
+build.ts                  manifest-driven build: 12 userscripts
 scripts/
   bump.ts                 package.json bump + rebuild
   check-dist.ts           metadata / split / size verification
@@ -436,7 +445,7 @@ file).
 ## Known limitations
 
 - Only USDT-quoted pairs are converted (the header must read `Price (USDT)`);
-  Indodax pairs are quoted in rupiah and only get the fee/margin panel.
+  Indodax pairs are quoted in rupiah and only get the fee/margin panel, and Mobee pairs only the deposit/withdraw panel.
 - Rows must satisfy `price * amount ≈ total`, except where an adapter maps
   columns positionally. KuCoin's Total column is a cumulative amount, so its
   adapter derives the row value from `price × amount`; Binance is mapped by
@@ -485,4 +494,5 @@ file).
   OKX `/balance/recharge` and `/balance/withdraw`,
   Bitget `/asset/deposit` and `/asset/withdraw`,
   LBank `/wallet/account/main/deposit/crypto/<coin>` and
-  `/wallet/account/main/withdrawal/crypto/<coin>`.
+  `/wallet/account/main/withdrawal/crypto/<coin>`,
+  Mobee `/app/wallet?open=deposit` and `/app/wallet?open=withdraw`.

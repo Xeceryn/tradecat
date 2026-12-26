@@ -7,7 +7,7 @@ description: Build, test, release and add an exchange to TradeCat.
 
 ```bash
 bun install
-bun run build        # all 11 userscripts into dist/
+bun run build        # all 12 userscripts into dist/
 bun run check        # tsc for src/, build.ts and scripts/
 bun run check:dist   # metadata, filenames, per-exchange split and size
 bun test             # unit tests
@@ -49,7 +49,7 @@ every exchange. A per-exchange runtime imports:
 
 - its DOM adapter (`src/lib/exchanges/<site>.ts`), **or**
 - its canvas hook (`bybit.ts`, `okx.ts`, `lbank.ts`), **or**
-- the simple HUD for Indodax,
+- the simple HUD for Indodax (Mobee has no book module at all),
 - its coin provider (`src/lib/coininfo/<site>.ts`),
 - and the shared engine.
 
@@ -84,7 +84,7 @@ git push origin main --tags
 ```
 
 The workflow checks that the tag matches `package.json`, builds and tests all
-11 scripts, and uploads them as release assets with stable filenames. The
+12 scripts, and uploads them as release assets with stable filenames. The
 `@updateURL` / `@downloadURL` fields point at
 `releases/latest/download/<asset>`.
 

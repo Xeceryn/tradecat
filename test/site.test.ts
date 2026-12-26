@@ -13,6 +13,7 @@ describe('detectSite', () => {
     expect(detectSite('www.lbank.com')).toBe('lbank');
     expect(detectSite('lbank.info')).toBe('lbank');
     expect(detectSite('indodax.com')).toBe('indodax');
+    expect(detectSite('mobee.com')).toBe('mobee');
     expect(detectSite('example.com')).toBe('generic');
     // A lookalike host must not match.
     expect(detectSite('notbinance.com')).toBe('generic');
@@ -20,6 +21,7 @@ describe('detectSite', () => {
 
   test('flags the simple and API-book sites', () => {
     expect(isSimpleSite('indodax')).toBe(true);
+    expect(isSimpleSite('mobee')).toBe(false);
     expect(isSimpleSite('kucoin')).toBe(false);
     expect(usesApiBook('bybit')).toBe(true);
     expect(usesApiBook('okx')).toBe(true);
@@ -109,6 +111,12 @@ describe('currentPair', () => {
     expect(currentPair('/market/BTCIDR')).toEqual({ base: 'BTC', quote: 'IDR' });
     expect(currentPair('/market/ETHUSDT')).toEqual({ base: 'ETH', quote: 'USDT' });
     expect(currentPair('/trade/SOLIDR/index.html')).toEqual({ base: 'SOL', quote: 'IDR' });
+  });
+
+  test('reads Mobee spot-trade pairs', () => {
+    expect(currentPair('/app/spot-trade/ADA-IDR')).toEqual({ base: 'ADA', quote: 'IDR' });
+    expect(currentPair('/en/app/spot-trade/001RWA-USDT')).toEqual({ base: '001RWA', quote: 'USDT' });
+    expect(currentPair('/app/wallet')).toBeNull();
   });
 
   test('returns null outside a trade page', () => {

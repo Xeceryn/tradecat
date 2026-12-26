@@ -22,6 +22,8 @@ export const fullRuntime: SiteRuntime = {
   mountBook({ getRate, getConfig, getSimpleConfig }) {
     const site = detectSite();
     if (site === 'indodax') return mountSimpleHud({ getConfig: getSimpleConfig });
+    // Mobee is already in rupiah and only gets the panel.
+    if (site === 'mobee') return null;
     if (site === 'bybit') return mountBybitBook();
     if (site === 'okx') return mountOkxBook();
     if (site === 'lbank') return mountLbankBook({ getConfig });

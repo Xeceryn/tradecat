@@ -29,7 +29,7 @@ export interface SiteRuntime {
    * Called synchronously when the entry module evaluates, not after DOM ready.
    */
   installEarlyHook?(): void;
-  /** Mount the site's converted book/HUD. This is where the split happens. */
+  /** Mount the site's converted book/HUD (null: panel only). This is where the split happens. */
   mountBook(options: RuntimeOptions): BookHandle | null;
   /** Coin providers are injected so a per-site bundle only imports its own. */
   getCoinInfo?: (site: SiteId, coin: string, force?: boolean) => Promise<CoinInfo>;

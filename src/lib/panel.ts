@@ -108,12 +108,12 @@ function formatCoin(value: number): string {
 }
 
 /** "fee 0,0005 BTC ≈ Rp 89.000" (+ percent when the exchange charges one). */
-function feeLabel(chain: ChainInfo, coin: string, priceUsdt: number | null, usdtIdr: number): string {
+function feeLabel(chain: ChainInfo, coin: string, priceIdr: number | null): string {
   const parts: string[] = [];
   if (chain.fee != null) {
     const coinAmount = `${formatCoin(chain.fee)} ${coin}`;
-    if (priceUsdt && usdtIdr) {
-      parts.push(`${coinAmount} ≈ ${formatIdr(chain.fee * priceUsdt * usdtIdr, { prefix: 'Rp. ' })}`);
+    if (priceIdr) {
+      parts.push(`${coinAmount} ≈ ${formatIdr(chain.fee * priceIdr, { prefix: 'Rp. ' })}`);
     } else {
       parts.push(coinAmount);
     }
@@ -287,7 +287,7 @@ export function mountPanel(options: {
         if (!info.needsLogin && (chain.fee != null || chain.feePercent != null)) {
           const fee = document.createElement('span');
           fee.className = 'fee';
-          fee.textContent = feeLabel(chain, coin, info.priceUsdt, currentRate().rate);
+          fee.textContent = feeLabel(chain, coin, info.priceIdr ?? (info.priceUsdt ?? 0) * currentRate().rate);
           row.append(fee);
         }
 

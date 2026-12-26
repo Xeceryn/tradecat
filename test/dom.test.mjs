@@ -245,6 +245,15 @@ async function main() {
     expectContains(login, 'Log in to load network fees', 'mexc shows the login hint');
   }
 
+  console.log('mobee networks (numbered pseudo coins) without an orderbook overlay');
+  {
+    const html = await dumpDom(`/app/spot-trade/USDT-IDR?fixture=coininfo-mobee`);
+    expectContains(html, 'BNB Binance Smart Chain · deposit enabled · withdraw enabled · fee 2 USDT', 'base network');
+    expectContains(html, 'Tron · deposit enabled · withdraw disabled · fee 3,5 USDT · min 1 USDT', 'USDT1 listed as Tron');
+    expectContains(html, 'Rp. 64.750', 'fee 3.5 * Mobee IDR price 18500, not the shared rate');
+    expectNotContains(html, 'ADA (Cardano) · deposit', 'other coins stay out');
+  }
+
   console.log('Indodax token withdrawal fees (decimal comma, valued at the token last price)');
   for (const sample of [
     { coin: 'SKYAI', network: 'BNB Smart Chain (BEP 20)', fee: '1,105', last: 654, amount: '1,105', rupiah: '722,67' },

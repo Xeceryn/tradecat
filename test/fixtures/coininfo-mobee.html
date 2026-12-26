@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mobee coin info fixture</title>
+<script>
+  (function () {
+    window.__TRADECAT_SITE__ = 'mobee';
+    // A rate that differs from IDR_USDT below: fees must use Mobee's own price.
+    window.__GM__ = { 'idr.rate': 17000, 'idr.updatedAt': Date.now(), 'idr.source': 'fixture' };
+    window.GM_getValue = function (key, fallback) {
+      return Object.prototype.hasOwnProperty.call(window.__GM__, key) ? window.__GM__[key] : fallback;
+    };
+    window.GM_setValue = function (key, value) { window.__GM__[key] = value; };
+    window.GM_registerMenuCommand = function () {};
+    function row(name, network, fee, withdraw, trade) {
+      return { shortName: name, fullName: name, networkName: network, withdrawalServiceChargeType: 'Fixed', withdrawalServiceChargeFixed: fee, depositEnabled: true, withdrawalEnabled: withdraw, tradeEnabled: trade, currencyEnabled: true };
+    }
+    var bodies = {
+      '/api/CurrencySettings': { data: [row('ADA', 'ADA (Cardano)', 4.4, true, true), row('USDT', 'BNB Binance Smart Chain', 2, true, true), row('USDT1', 'Tron', 3.5, false, false)] },
+      '/api/Get_Withdrawal_Limits': { data: [{ currency: 'USDT1     ', kycLevel: 1, minWithdrawalLimit: 1 }] },
+      '/market/get-market-summary': { data: { IDR_USDT: { Last: 18500 } } }
+    };
+    window.GM_xmlhttpRequest = function (details) {
+      var body = bodies[new URL(details.url).pathname];
+      setTimeout(function () {
+        if (body) details.onload({ status: 200, responseText: JSON.stringify(body) });
+        else details.onerror(new Error('offline'));
+      }, 5);
+    };
+  })();
+</script>
+</head>
+<body>
+<script src="/dist/tradecat-idr.user.js"></script>
+<script>
+  // Shadow DOM is not serialised by --dump-dom, so mirror what the panel shows.
+  setTimeout(function () {
+    var host = document.getElementById('tradecat-panel-host');
+    var root = host && host.shadowRoot;
+    var chains = root ? [].slice.call(root.querySelectorAll('.chain:not(.hint)')).map(function (row) {
+      return (row.getAttribute('title') || '') + ' || ' + (row.textContent || '').replace(/\s+/g, ' ').trim();
+    }) : [];
+    var hint = root ? root.querySelector('.chain.hint') : null;
+    var rateEl = root ? root.querySelector('.foot .rate') : null;
+    var rateStyle = rateEl ? getComputedStyle(rateEl) : null;
+    document.documentElement.setAttribute('data-tc-panel', JSON.stringify({
+      chains: chains,
+      hint: hint ? hint.textContent : null,
+      rate: rateEl ? rateEl.textContent : null,
+      rateColor: rateStyle ? rateStyle.color : null,
+      rateSize: rateStyle ? rateStyle.fontSize : null
+    }));
+  }, 3000);
+</script>
+</body>
+</html>
