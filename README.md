@@ -18,6 +18,7 @@ code split for that exchange only).
 [LBank](https://www.lbank.com/trade/btc_usdt) ·
 [Indodax](https://indodax.com/market/BTCIDR) ·
 [Mobee](https://mobee.com/app/spot-trade/ADA-IDR) ·
+[Tokocrypto](https://www.tokocrypto.com/id/trade/BTC_IDR) ·
 [Reku](https://reku.id/trade/BTC-IDR)
 
 **Install:** [INSTALL.md](INSTALL.md) · [docs site](https://sulthonuladib.github.io/tradecat/) · about a minute.
@@ -57,13 +58,13 @@ code split for that exchange only).
 - **Indodax**, already priced in rupiah, gets a compact card with the last
   price, **1% margin**, network and withdrawal fee — each on its own row.
 - **Mobee**, also priced in rupiah, gets only the deposit / withdraw panel with
-  every network of the coin. **Reku** gets the same panel; its status is per
-  coin, its fees per network.
+  every network of the coin. **Tokocrypto** and **Reku** get the same
+  panel; Reku's status is per coin, its fees per network.
 - **One rate, one updater + one orderbook script.** The updater refreshes
   USDT/IDR every 15 minutes; the orderbook reads it from shared storage, no
   reload needed.
 
-Tested against live layouts of all ten exchanges. Nothing depends on hashed
+Tested against live layouts of the exchanges. Nothing depends on hashed
 class names: the engine finds the rows and re-checks `price × amount ≈ total`
 (or maps columns positionally where an exchange wants that), so a redesign is a
 rescan, not a rewrite. See [How the orderbook detection works](#how-the-orderbook-detection-works).
@@ -97,6 +98,7 @@ Full walkthrough: **[INSTALL.md](INSTALL.md)** · docs: **<https://sulthonuladib
    | LBank | [tradecat-idr-lbank.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-lbank.user.js) | LBank only |
    | Indodax | [tradecat-idr-indodax.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-indodax.user.js) | Indodax only |
    | Mobee | [tradecat-idr-mobee.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-mobee.user.js) | Mobee only |
+   | Tokocrypto | [tradecat-idr-tokocrypto.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-tokocrypto.user.js) | Tokocrypto only |
    | Reku | [tradecat-idr-reku.user.js](https://github.com/sulthonuladib/tradecat/releases/latest/download/tradecat-idr-reku.user.js) | Reku only |
 
    Every per-exchange file contains only that exchange's adapter/canvas hook,
@@ -166,6 +168,7 @@ renders); the other exchanges expose more or less of the same data:
 | LBank | `GET /lbk-api/coin-wallet-center/wallet/deposit/chains?assetCode=COIN` (public) | `data.chainList[]` (`chainName`, `depositEnabled`, `minQty`, `depositCloseReason`) |
 | Mobee | `GET api.mobee.com/api/CurrencySettings` (public) | `data[]` (`shortName`, `networkName`, `depositEnabled`, `withdrawalEnabled`, `withdrawalServiceChargeFixed`); extra networks are numbered coins (`USDT1`, `USDT2`, …) |
 | Mobee | `GET api.mobee.com/api/Get_Withdrawal_Limits?type=Exclusive` (public) | `data[]` (`currency`, `minWithdrawalLimit`) |
+| Tokocrypto | `GET www.tokocrypto.com/v1/capital/configs?legalMoney=0` (public) | `data.list[].networks[]` (`networkName`, `depositEnable`, `withdrawEnable`, `withdrawFee`, `withdrawMin`, `withdrawMax`) |
 | Reku | `GET api.reku.id/v2/pages/fee` (public) | `coins_fee.values[]` (`account_code`, `send_minimum`, `send_maximum`, `chains[].chain_name`, `chains[].external_fee`) |
 | Reku | `GET api.reku.id/v2/coins` (public) | `result[]` (`accountcode`, `enablecreatewallet` = deposit, `enablesendfund` = withdraw); per coin, not per network |
 
@@ -178,7 +181,8 @@ Prices for the fee conversion come from the public tickers
 `api.bitget.com`, `api.lbkex.com`). Mobee has its own IDR books
 (`api.mobee.com/market/get-market-summary`), and so does Reku
 (`api.reku.id/v3/market`), so their fees use that rupiah price and not the
-USDT/IDR rate.
+USDT/IDR rate. Tokocrypto fees use the last trade of its own IDR pair
+(`www.tokocrypto.com/open/v1/market/agg-trades`).
 
 gate's fee table used to sit behind the session gateway
 `POST /json_svr/query?u=116` (`type=getWithdrawChainsInfo`). That handler is
@@ -451,7 +455,7 @@ file).
 ## Known limitations
 
 - Only USDT-quoted pairs are converted (the header must read `Price (USDT)`);
-  Indodax pairs are quoted in rupiah and only get the fee/margin panel, and Mobee and Reku pairs only the deposit/withdraw panel.
+  Indodax pairs are quoted in rupiah and only get the fee/margin panel, and Mobee, Tokocrypto and Reku pairs only the deposit/withdraw panel.
 - Rows must satisfy `price * amount ≈ total`, except where an adapter maps
   columns positionally. KuCoin's Total column is a cumulative amount, so its
   adapter derives the row value from `price × amount`; Binance is mapped by
@@ -502,4 +506,5 @@ file).
   LBank `/wallet/account/main/deposit/crypto/<coin>` and
   `/wallet/account/main/withdrawal/crypto/<coin>`,
   Mobee `/app/wallet?open=deposit` and `/app/wallet?open=withdraw`,
+  Tokocrypto `/id/my/wallet/crypto/{deposit,withdrawal}/<COIN>`,
   Reku `/wallet` for both (its dialogs have no URL).
